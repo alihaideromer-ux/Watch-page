@@ -1,0 +1,22 @@
+name: Watch Page integration validation
+on:
+  push:
+    branches:
+      - feature/watch-page-anizip-consumer-v1
+  pull_request:
+    branches:
+      - main
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['13.14.0', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Validate identity and playback handoff
+        run: node tests/watch-page-integration.test.cjs

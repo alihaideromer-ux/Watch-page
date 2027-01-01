@@ -1,0 +1,22 @@
+name: Watch Page live staging integration
+on:
+  push:
+    branches:
+      - feature/watch-page-anizip-consumer-v1
+  pull_request:
+    branches:
+      - main
+jobs:
+  live-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify live AniZip identity and provider handoff
+        env:
+          YOZORA_STAGING_WORKER: https://yozora-hls-proxy-staging.alihaideromer.workers.dev
+          YOZORA_ENGINE_BRANCH: feature/anizip-provider-identity-current-v1
+        run: node tests/live-watch-page-staging.test.cjs
