@@ -44,11 +44,30 @@ const mime = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/j
         readyState: video.readyState,
         currentTime: video.currentTime,
         paused: video.paused,
-        sharedAdapter: typeof window.YozoraTsukiroPlayer === 'function'
+        sharedAdapter: typeof window.YozoraTsukiroPlayer === 'function',
+        captionsState: window.art && window.art.captionState ? {
+          on: window.art.captionState.on,
+          size: window.art.captionState.size,
+          color: window.art.captionState.color,
+          bg: window.art.captionState.bg
+        } : null,
+        captionsControlMounted: !!(window.art && window.art.captionButton),
+        captionStyleMounted: !!document.getElementById('yozora-tsukiro-caption-style')
       };
     });
     if (!result.playerMounted || !result.sharedAdapter || result.paused || result.currentTime <= 0) {
       throw new Error('Playback smoke test did not reach active playback: ' + JSON.stringify(result));
+    }
+    if (!result.captionsState || !result.captionsControlMounted || !result.captionStyleMounted) {
+      throw new Error('Shared caption controls did not mount: ' + JSON.stringify(result));
+    }
+    const captionToggle = await page.evaluate(() => {
+      const before = window.art.captionState.on;
+      window.art.captionButton.click();
+      return {before, after:window.art.captionState.on};
+    });
+    if (captionToggle.before === captionToggle.after) {
+      throw new Error('Caption toggle did not change state: ' + JSON.stringify(captionToggle));
     }
     if (pageErrors.length) throw new Error('Browser page errors: ' + pageErrors.join(' | '));
     console.log('PASS shared Yozora player mounted and advanced media:', JSON.stringify(result));
