@@ -675,7 +675,7 @@ function load(){
 function wdate(i){var d=new Date(2026,8,11+7*i);return"Aired "+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+", "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]+" "+d.getDate()}
 function rWatch(){var s=S[sel];$("ttl").textContent="E"+(ei+1)+" · "+et(sel,ei);$("ser").textContent=s[0]+" · Season 1";$("wd").textContent=wdate(ei);
  $("weps").className=wview;rEps();if(cv=="watch")load()}
-function pick(i,keep){if(art&&pct>1&&pct<95&&!keep)prog[sel+"-"+ei]=pct/100;ei=i;pct=keep?0:(prog[sel+"-"+i]||0)*100;var t=$("ttl");t.classList.remove("sl");void t.offsetWidth;t.classList.add("sl");rWatch()}
+function pick(i,keep){if(watchPlayback&&pct>1&&pct<95&&!keep)prog[sel+"-"+ei]=pct/100;ei=i;pct=keep?0:(prog[sel+"-"+i]||0)*100;var t=$("ttl");t.classList.remove("sl");void t.offsetWidth;t.classList.add("sl");rWatch()}
 $("pv").onclick=function(){pick(Math.max(ei-1,0))};$("nx").onclick=function(){pick(Math.min(ei+1,11))};
 q$("#lg button").forEach(function(b){b.onclick=function(){q$("#lg button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");watchMode=b.dataset.l==="Dub"?"dub":"sub";if(cv==="watch"){akey="";load()}}});
 $("weps").onclick=function(e){var el=e.target.closest(".ep");if(!el)return;pick(+el.dataset.i);window.scrollTo({top:0,behavior:"smooth"})};
