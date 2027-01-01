@@ -18,6 +18,6 @@ jobs:
       - name: Install Playwright
         run: npm install --no-save playwright@1.58.0
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Run Watch Page browser playback and controls test
         run: node tests/watch-page-browser.test.cjs
