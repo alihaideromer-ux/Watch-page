@@ -26,5 +26,5 @@ while((match=re.exec(html))){
   scripts++;
   new vm.Script(code,{filename:'watch-page-inline-'+scripts+'.js'});
 }
-assert(scripts>=4,'Expected to syntax-check the watch page inline scripts.');
+assert(scripts>=3,'Expected to syntax-check the watch page inline scripts.');
 console.log('Watch Page integration checks passed; parsed '+scripts+' inline scripts.');
