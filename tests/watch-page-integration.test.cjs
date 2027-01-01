@@ -11,9 +11,12 @@ assert(position('getCanonicalIdentity(item)')!==-1,'Discovery candidates must ex
 assert(position('getProviderIdentity("Xanime",item)')!==-1,'Discovery candidates must expose provider projections.');
 assert(position('getCanonicalIdentity()')!==-1,'Selected identity must be read from the active stream selection.');
 assert(position('getProviderIdentity("MegaPlay")')!==-1,'Selected identity must be projected for provider resolution.');
-assert(position('watchStream.search(S[sel][0],{autoSelect:true})')!==-1,'Catalogue selection must enter engine discovery.');
+assert(position('function catalogueWatchItem()')!==-1,'The consumer must adapt its selected catalogue record to the engine identity contract.');
+assert(position('watchStream.select(catalogueItem)')!==-1,'Existing catalogue identity must be handed directly into the orchestrator when available.');
+assert(position('watchStream.search(catalogueItem.title,{autoSelect:true})')!==-1,'Titles without IDs must enter engine discovery.');
 assert(position('watchPlayback.load(sources')!==-1,'Normalized provider sources must enter the shared playback engine.');
 assert(position('id="identity-matches"')!==-1,'Ambiguous identity results must be selectable in the watch page.');
+assert(html.indexOf('if(art&&')===-1,'Episode progress must use the shared playback instance.');
 assert(html.indexOf('devstreaming-cdn.apple.com')===-1,'The placeholder HLS test source must not remain in the watch page.');
 
 var scripts=0;
