@@ -91,7 +91,41 @@ async function main() {
   }
   console.log('PASS provider resolution:', resolved.provider, '| sources:', resolved.sources.length);
   console.log('PASS source normalization and staging proxy handoff');
-  console.log('LIVE WATCH PAGE IDENTITY + PROVIDER HANDOFF PASSED');
+
+  const primary = resolved.sources[0];
+  console.log('Testing first media candidate:', primary.type || (primary.isM3U8 ? 'hls' : 'unknown'), '|', new URL(primary.url).host);
+  const proxiedUrl = primary.proxyBase + '?url=' + encodeURIComponent(primary.url) +
+    (primary.referer ? '&referer=' + encodeURIComponent(primary.referer) : '');
+  const mediaResponse = await withTimeout(fetch(proxiedUrl), 45000);
+  assert(mediaResponse.ok, 'Staging proxy returned HTTP ' + mediaResponse.status + ' for the provider media URL');
+  const mediaText = await mediaResponse.text();
+  if (mediaText.replace(/^\\uFEFF/, '').trimStart().startsWith('#EXTM3U')) {
+    console.log('PASS proxied HLS manifest · HTTP', mediaResponse.status);
+    const lines = mediaText.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+    const firstChild = lines.find(line => !line.startsWith('#'));
+    assert(firstChild, 'HLS manifest did not contain a child playlist or segment URI');
+    const childUrl = new URL(firstChild, mediaResponse.url).toString();
+    const childResponse = await withTimeout(fetch(childUrl), 45000);
+    assert(childResponse.ok, 'Proxied HLS child playlist returned HTTP ' + childResponse.status);
+    const childText = await childResponse.text();
+    assert(childText.replace(/^\\uFEFF/, '').trimStart().startsWith('#EXTM3U'),
+      'Proxied HLS child response was not an HLS playlist');
+    console.log('PASS proxied HLS child playlist · HTTP', childResponse.status);
+    const segmentPath = childText.split(/\\r?\\n/).map(line => line.trim())
+      .find(line => line && !line.startsWith('#'));
+    assert(segmentPath, 'HLS media playlist did not contain a segment URI');
+    const segmentUrl = new URL(segmentPath, childResponse.url).toString();
+    const segmentResponse = await withTimeout(fetch(segmentUrl, { headers: { Range: 'bytes=0-1023' } }), 45000);
+    assert(segmentResponse.ok, 'Proxied media segment returned HTTP ' + segmentResponse.status);
+    const segmentBytes = await segmentResponse.arrayBuffer();
+    assert(segmentBytes.byteLength > 0, 'Proxied media segment returned an empty body');
+    console.log('PASS proxied media segment · HTTP', segmentResponse.status, '| bytes:', segmentBytes.byteLength);
+  } else {
+    const bytes = new TextEncoder().encode(mediaText).byteLength;
+    assert(bytes > 0, 'Proxied media response was empty');
+    console.log('PASS proxied media response · HTTP', mediaResponse.status, '| bytes:', bytes);
+  }
+  console.log('LIVE WATCH PAGE IDENTITY + PROVIDER + MEDIA DELIVERY PASSED');
 }
 
 main().catch(error => {
