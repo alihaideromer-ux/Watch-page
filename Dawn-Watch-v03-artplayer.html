@@ -443,6 +443,7 @@ html[data-nav=compact] .tab button{font-size:0;gap:0;padding:11px 0}
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/alihaideromer-ux/Yozora-Playback-Engine@13f961e1d047f5a07b329bafb5c82e24a3133cdd/src/core/hls-engine.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/alihaideromer-ux/Yozora-Playback-Engine@13f961e1d047f5a07b329bafb5c82e24a3133cdd/src/yozora-playback.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/alihaideromer-ux/Yozora-Playback-Engine@84ae59e78a6182280eb2adb5ea08787599375535/src/yozora-tsukiro-adapter.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/alihaideromer-ux/Yozora-Playback-Engine@13f961e1d047f5a07b329bafb5c82e24a3133cdd/src/provider-health.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/alihaideromer-ux/Yozora-Playback-Engine@13f961e1d047f5a07b329bafb5c82e24a3133cdd/src/provider-capabilities.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/alihaideromer-ux/Yozora-Playback-Engine@13f961e1d047f5a07b329bafb5c82e24a3133cdd/src/source-health.js"></script>
@@ -604,10 +605,10 @@ function renderIdentityMatches(items){
  });
 }
 function ensureWatchEngine(){
- if(typeof YozoraStreamOrchestrator!=="function"||typeof YozoraPlayback!=="function"){watchStatus("Yozora playback engine could not be loaded.","bad");return false;}
+ if(typeof YozoraStreamOrchestrator!=="function"||typeof YozoraTsukiroPlayer!=="function"){watchStatus("Yozora shared player or stream orchestrator could not be loaded.","bad");return false;}
  var worker="https://yozora-hls-proxy-staging.alihaideromer.workers.dev";
  if(!watchPlayback){
-  watchPlayback=new YozoraPlayback({container:$("art"),proxyBase:worker+"/proxy/stream",onEvent:function(type,detail){
+  watchPlayback=new YozoraTsukiroPlayer({proxyBase:worker+"/proxy/stream",title:(S[sel]&&S[sel][0]||"")+" · Episode "+(ei+1),sessionId:sel+"-"+ei+"-"+watchMode,autoplay:true,muted:false,onEvent:function(type,detail){
    if(type==="playback-started"&&watchStream)watchStream.reportPlaybackSuccess(watchStream.getCurrentProvider());
    if(type==="source-failed"&&watchStream&&detail&&detail.source)watchStream.reportSourceFailure(detail.source,new Error(detail.reason||"Source playback failed"));
    if(type==="failover-exhausted")watchStatus("All returned stream sources failed. Try another episode or audio mode.","bad");
@@ -626,7 +627,7 @@ function ensureWatchEngine(){
    onSources:function(sources,detail){
     if(!watchPlayback||!sources||!sources.length){watchStatus("No playable sources were returned.","bad");return;}
     watchStatus(detail.provider+" returned "+sources.length+" source(s). Starting playback…","good");
-    watchPlayback.load(sources,{startTime:Number(detail.resumeAt)||0});
+    watchPlayback.load(sources,{startTime:Number(detail.resumeAt)||0,sessionId:sel+"-"+ei+"-"+watchMode,autoplay:true});
     var video=watchPlayback.getVideo(),resume=pct;
     if(video){
      var resumed=false;
@@ -674,6 +675,7 @@ function load(){
  stopArt();akey=key;var request=++watchRequest,box=$("art");
  if(!ensureWatchEngine())return;
  watchPlayback.mount(box);
+ watchPlayback.setTitle((S[sel]&&S[sel][0]||"")+" · Episode "+(ei+1));
  watchStatus("Resolving title identity for "+S[sel][0]+"…","");
  $("identity-matches").innerHTML="";
  watchStream.episode=ei+1;watchStream.setMode(watchMode);
