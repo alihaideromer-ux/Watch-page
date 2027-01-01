@@ -8,7 +8,7 @@ on:
       - main
 jobs:
   chromium-watch-page:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - name: Install Playwright
-        run: npm install --no-save playwright@1.51.0
+        run: npm install --no-save playwright@1.58.0
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run Watch Page browser playback and controls test
