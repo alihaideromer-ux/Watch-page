@@ -657,6 +657,18 @@ function resolveWatchSelection(){
  watchStatus("Identity "+(identity&&identity.canonicalId||"resolved")+(projection&&projection.ready?" · MegaPlay identity ready":"")+" · resolving "+watchMode.toUpperCase()+" episode "+(ei+1)+"…","");
  watchStream.resolve().then(function(result){if(result&&result.error)watchStatus(result.error.message,"bad");}).catch(function(error){watchStatus(error.message,"bad");});
 }
+function catalogueWatchItem(){
+ var source=S[sel]||[],title=source.title||source[0]||"";
+ return {
+  id:Number(source.anilistId||source.anilist_id||source.id)||0,
+  malId:Number(source.malId||source.mal_id)||0,
+  title:title,path:source.path||source.seriesPath||"",
+  provider:source.provider||"Xanime",providerId:source.providerId||"",
+  providerIds:source.providerIds||{},externalIds:source.externalIds||{},
+  aliases:Array.isArray(source.aliases)?source.aliases.slice():[],
+  identity:source.identity||null
+ };
+}
 function load(){
  var key=sel+"-"+ei+"-"+watchMode;if(key===akey)return;
  stopArt();akey=key;var request=++watchRequest,box=$("art");
@@ -665,11 +677,17 @@ function load(){
  watchStatus("Resolving title identity for "+S[sel][0]+"…","");
  $("identity-matches").innerHTML="";
  watchStream.episode=ei+1;watchStream.setMode(watchMode);
- watchStream.search(S[sel][0],{autoSelect:true}).then(function(result){
+ var catalogueItem= catalogueWatchItem();
+ if(catalogueItem.id||catalogueItem.malId||catalogueItem.identity){
+  try{watchStream.select(catalogueItem);resolveWatchSelection();}
+  catch(error){watchStatus(error.message,"bad");}
+  return;
+ }
+ watchStream.search(catalogueItem.title,{autoSelect:true}).then(function(result){
   if(request!==watchRequest)return;
   if(watchStream.selected){$("identity-matches").innerHTML="";resolveWatchSelection();return;}
   if(result&&result.results&&result.results.length)watchStatus("Choose the matching series to continue. The selected result will carry its canonical identity into playback.","");
-  else watchStatus("No matching provider identity found for "+S[sel][0]+".","bad");
+  else watchStatus("No matching provider identity found for "+catalogueItem.title+".","bad");
  }).catch(function(error){if(request===watchRequest)watchStatus(error.message,"bad");});
 }
 function wdate(i){var d=new Date(2026,8,11+7*i);return"Aired "+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+", "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]+" "+d.getDate()}
