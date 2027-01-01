@@ -101,6 +101,7 @@ async function main() {
   const mediaText = await mediaResponse.text();
   if (mediaText.replace(/^\\uFEFF/, '').trimStart().startsWith('#EXTM3U')) {
     console.log('PASS proxied HLS manifest · HTTP', mediaResponse.status);
+    console.log('HLS manifest preview:', JSON.stringify(mediaText.slice(0, 1400)));
     const lines = mediaText.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
     const firstChild = lines.find(line => !line.startsWith('#'));
     assert(firstChild, 'HLS manifest did not contain a child playlist or segment URI');
