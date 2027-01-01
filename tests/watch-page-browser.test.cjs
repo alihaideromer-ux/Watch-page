@@ -25,8 +25,12 @@ const server = http.createServer((req, res) => {
   const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const pageErrors = [];
-  const consoleErrors = [];\n  const failedRequests = [];\n  const scriptResponses = [];
-  page.on('pageerror', error => pageErrors.push(error.message));\n  page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));\n  page.on('response', response => { if (/raw.githubusercontent.com|cdn.jsdelivr.net/.test(response.url())) scriptResponses.push({ url: response.url(), status: response.status() }); });
+  const consoleErrors = [];
+  const failedRequests = [];
+  const scriptResponses = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
+  page.on('response', response => { if (/raw.githubusercontent.com|cdn.jsdelivr.net/.test(response.url())) scriptResponses.push({ url: response.url(), status: response.status() }); });
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 
   try {
@@ -35,15 +39,20 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(() =>
       typeof window.YozoraStreamOrchestrator === 'function' &&
       typeof window.YozoraPlayback === 'function' &&
-      document.querySelector('#watch.on'), { timeout: 90000 });
-    const globals = await page.evaluate(() => ({ stream: typeof window.YozoraStreamOrchestrator, playback: typeof window.YozoraPlayback, resolver: typeof window.YozoraAniZipIdentityResolver }));\n    console.log('Browser globals:', JSON.stringify(globals));\n    console.log('Script responses:', JSON.stringify(scriptResponses));\n    assert.equal(globals.stream, 'function', 'Yozora stream engine script did not register');\n    assert.equal(globals.playback, 'function', 'Yozora playback script did not register');\n    console.log('PASS browser page boot + playback engine scripts loaded');
+      document.querySelector('#watch.on'), null, { timeout: 90000 });
+    const globals = await page.evaluate(() => ({ stream: typeof window.YozoraStreamOrchestrator, playback: typeof window.YozoraPlayback, resolver: typeof window.YozoraAniZipIdentityResolver }));
+    console.log('Browser globals:', JSON.stringify(globals));
+    console.log('Script responses:', JSON.stringify(scriptResponses));
+    assert.equal(globals.stream, 'function', 'Yozora stream engine script did not register');
+    assert.equal(globals.playback, 'function', 'Yozora playback script did not register');
+    console.log('PASS browser page boot + playback engine scripts loaded');
 
     await page.waitForFunction(() => {
       const v = document.querySelector('#art video');
       const status = document.querySelector('#stream-status');
       return (v && (v.readyState >= 2 || v.error)) ||
         (status && status.getAttribute('data-state') === 'bad');
-    }, { timeout: 240000 });
+    }, null, { timeout: 240000 });
 
     const initial = await page.evaluate(() => {
       const v = document.querySelector('#art video');
