@@ -587,7 +587,7 @@ function sharedScript(name,url){
 }
 function sharedPlayerAssets(){
  if(window.__tsukiroYozoraAssets)return window.__tsukiroYozoraAssets;
- var base="https://cdn.jsdelivr.net/gh/alihaideromer-ux/Yozora-Playback-Engine@302d4299b33161cceae23a08bf58025033ba84a2/src/";
+ var base="https://cdn.jsdelivr.net/gh/alihaideromer-ux/Yozora-Playback-Engine@bc86c5f126e2f4652aa36f4be2df3894d7fd78ac/src/";
  var link=document.getElementById("yozora-player-css");
  if(!link){link=document.createElement("link");link.id="yozora-player-css";link.rel="stylesheet";link.href=base+"yozora-playback.css";document.head.appendChild(link)}
  window.__tsukiroYozoraAssets=sharedScript("Artplayer","https://cdn.jsdelivr.net/npm/artplayer@5.3.0/dist/artplayer.js")
