@@ -17,10 +17,10 @@ assert(position('id="identity-matches"')!==-1,'Ambiguous identity results must b
 assert(html.indexOf('devstreaming-cdn.apple.com')===-1,'The placeholder HLS test source must not remain in the watch page.');
 
 var scripts=0;
-var re=/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi,match;
+var re=/<script\b([^>]*)>([\s\S]*?)<\/script>/gi,match;
 while((match=re.exec(html))){
-  if(/\\bsrc\\s*=/.test(match[1]))continue;
-  if(/\\btype\\s*=\\s*["']application\\//i.test(match[1]))continue;
+  if(/\bsrc\s*=/.test(match[1]))continue;
+  if(/\btype\s*=\s*["']application\//i.test(match[1]))continue;
   var code=match[2].trim();
   if(!code)continue;
   scripts++;
