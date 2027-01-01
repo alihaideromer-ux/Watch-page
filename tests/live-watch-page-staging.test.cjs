@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const worker = (process.env.YOZORA_STAGING_WORKER || 'https://yozora-hls-proxy-staging.alihaideromer.workers.dev').replace(/\/+$/, '');
 const engineBranch = process.env.YOZORA_ENGINE_BRANCH || 'feature/anizip-provider-identity-current-v1';
 const raw = 'https://raw.githubusercontent.com/alihaideromer-ux/Yozora-Playback-Engine/' + engineBranch + '/';
-const timeout = ms => new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out after ' + ms + 'ms')), ms));
+function withTimeout(promise, ms) {\n  let timer;\n  return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Timed out after ' + ms + 'ms')), ms); })]).finally(() => clearTimeout(timer));\n}
 
 async function loadScript(path, context) {
   const response = await fetch(raw + path, { headers: { 'User-Agent': 'Yozora-Watch-Page-Live-Test/1.0' } });
