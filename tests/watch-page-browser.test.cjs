@@ -104,7 +104,16 @@ html = html.replace(marker,
     const episodeThree = await waitForPlayableEpisode('E3');
     console.log('PASS episode-list selection + new media playback:', JSON.stringify(episodeThree));
 
-    await page.evaluate(() => { prog['0-2'] = 0.35; save(); });
+    await page.evaluate(() => {
+      const video = document.querySelector('#art video');
+      video.currentTime = video.duration * 0.35;
+    });
+    await page.waitForFunction(() => {
+      const video = document.querySelector('#art video');
+      return video && video.duration > 0 &&
+        Math.abs(video.currentTime / video.duration - 0.35) < 0.02 &&
+        Math.abs((prog['0-2'] || 0) - 0.35) < 0.02;
+    }, null, { timeout: 30000 });
     await page.locator('#nx').click();
     await waitForPlayableEpisode('E4');
     await page.locator('#weps .ep[data-i="2"]').click();
