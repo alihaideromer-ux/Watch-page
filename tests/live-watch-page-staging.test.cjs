@@ -99,20 +99,20 @@ async function main() {
   const mediaResponse = await withTimeout(fetch(proxiedUrl), 45000);
   assert(mediaResponse.ok, 'Staging proxy returned HTTP ' + mediaResponse.status + ' for the provider media URL');
   const mediaText = await mediaResponse.text();
-  if (mediaText.replace(/^\\uFEFF/, '').trimStart().startsWith('#EXTM3U')) {
+  if (mediaText.replace(/^\uFEFF/, '').trimStart().startsWith('#EXTM3U')) {
     console.log('PASS proxied HLS manifest · HTTP', mediaResponse.status);
     console.log('HLS manifest preview:', JSON.stringify(mediaText.slice(0, 1400)));
-    const lines = mediaText.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+    const lines = mediaText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     const firstChild = lines.find(line => !line.startsWith('#'));
     assert(firstChild, 'HLS manifest did not contain a child playlist or segment URI');
     const childUrl = new URL(firstChild, mediaResponse.url).toString();
     const childResponse = await withTimeout(fetch(childUrl), 45000);
     assert(childResponse.ok, 'Proxied HLS child playlist returned HTTP ' + childResponse.status);
     const childText = await childResponse.text();
-    assert(childText.replace(/^\\uFEFF/, '').trimStart().startsWith('#EXTM3U'),
+    assert(childText.replace(/^\uFEFF/, '').trimStart().startsWith('#EXTM3U'),
       'Proxied HLS child response was not an HLS playlist');
     console.log('PASS proxied HLS child playlist · HTTP', childResponse.status);
-    const segmentPath = childText.split(/\\r?\\n/).map(line => line.trim())
+    const segmentPath = childText.split(/\r?\n/).map(line => line.trim())
       .find(line => line && !line.startsWith('#'));
     assert(segmentPath, 'HLS media playlist did not contain a segment URI');
     const segmentUrl = new URL(segmentPath, childResponse.url).toString();
