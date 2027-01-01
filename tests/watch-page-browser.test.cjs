@@ -27,6 +27,21 @@ html = html.replace(marker,
   });
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 
+  async function waitForPlayableEpisode(label) {
+    await page.waitForFunction((expected) => {
+      const title = document.querySelector('#ttl')?.textContent || '';
+      const video = document.querySelector('#art video');
+      const status = document.querySelector('#stream-status');
+      return title.startsWith(expected) && video && video.readyState >= 2 &&
+        status && status.getAttribute('data-state') === 'good';
+    }, label, { timeout: 90000 });
+    return page.evaluate(() => {
+      const video = document.querySelector('#art video');
+      return { readyState: video.readyState, currentTime: video.currentTime, duration: video.duration,
+        status: document.querySelector('#stream-status')?.textContent };
+    });
+  }
+
   try {
     // Serve the isolated fixture under the real GitHub Pages origin so the staging
     // Worker evaluates the same Origin header as the deployed Watch Page.
@@ -75,18 +90,35 @@ html = html.replace(marker,
     assert(initial.readyState >= 2, 'Browser video did not reach HAVE_CURRENT_DATA; media error: ' + JSON.stringify(initial.mediaError));
 
     await page.locator('#nx').click();
-    await page.waitForFunction(() => document.querySelector('#ttl')?.textContent.startsWith('E2'));
-    console.log('PASS Next episode control updates episode selection');
+    const nextPlayback = await waitForPlayableEpisode('E2');
+    console.log('PASS Next episode control + new media playback:', JSON.stringify(nextPlayback));
 
     await page.locator('#lg button[data-l="Dub"]').click();
     await page.waitForFunction(() => document.querySelector('#lg button[data-l="Dub"]')?.classList.contains('on'));
-    console.log('PASS Dub audio-mode control updates selected mode');
+    const dubPlayback = await waitForPlayableEpisode('E2');
+    console.log('PASS Dub audio-mode control + new media playback:', JSON.stringify(dubPlayback));
 
     const episodeCount = await page.locator('#weps .ep').count();
     assert(episodeCount > 2, 'Watch Page episode list did not render selectable episodes');
     await page.locator('#weps .ep[data-i="2"]').click();
-    await page.waitForFunction(() => document.querySelector('#ttl')?.textContent.startsWith('E3'));
-    console.log('PASS episode-list selection updates to episode 3');
+    const episodeThree = await waitForPlayableEpisode('E3');
+    console.log('PASS episode-list selection + new media playback:', JSON.stringify(episodeThree));
+
+    await page.evaluate(() => { prog['0-2'] = 0.35; save(); });
+    await page.locator('#nx').click();
+    await waitForPlayableEpisode('E4');
+    await page.locator('#weps .ep[data-i="2"]').click();
+    await waitForPlayableEpisode('E3');
+    await page.waitForFunction(() => {
+      const video = document.querySelector('#art video');
+      return video && video.duration > 0 && video.currentTime / video.duration > 0.25;
+    }, null, { timeout: 45000 });
+    const resume = await page.evaluate(() => {
+      const video = document.querySelector('#art video');
+      return { currentTime: video.currentTime, duration: video.duration,
+        progress: video.currentTime / video.duration };
+    });
+    console.log('PASS episode progress resume after switching away and back:', JSON.stringify(resume));
 
     assert.deepEqual(pageErrors, [], 'Uncaught browser JavaScript errors: ' + pageErrors.join(' | '));
     console.log('PASS no uncaught page errors');
