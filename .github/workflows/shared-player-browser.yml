@@ -1,0 +1,22 @@
+name: Shared player browser smoke test
+on:
+  push:
+    branches:
+      - feat/yozora-shared-player-integration
+  pull_request:
+    paths:
+      - 'Dawn-Watch-v03-artplayer.html'
+      - 'tests/shared-player-browser.test.cjs'
+      - '.github/workflows/shared-player-browser.yml'
+jobs:
+  chromium-playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/shared-player-browser.test.cjs
