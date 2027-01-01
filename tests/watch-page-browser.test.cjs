@@ -25,8 +25,8 @@ const server = http.createServer((req, res) => {
   const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const pageErrors = [];
-  const consoleErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
+  const consoleErrors = [];\n  const failedRequests = [];\n  const scriptResponses = [];
+  page.on('pageerror', error => pageErrors.push(error.message));\n  page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));\n  page.on('response', response => { if (/raw.githubusercontent.com|cdn.jsdelivr.net/.test(response.url())) scriptResponses.push({ url: response.url(), status: response.status() }); });
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 
   try {
@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
       typeof window.YozoraStreamOrchestrator === 'function' &&
       typeof window.YozoraPlayback === 'function' &&
       document.querySelector('#watch.on'), { timeout: 90000 });
-    console.log('PASS browser page boot + playback engine scripts loaded');
+    const globals = await page.evaluate(() => ({ stream: typeof window.YozoraStreamOrchestrator, playback: typeof window.YozoraPlayback, resolver: typeof window.YozoraAniZipIdentityResolver }));\n    console.log('Browser globals:', JSON.stringify(globals));\n    console.log('Script responses:', JSON.stringify(scriptResponses));\n    assert.equal(globals.stream, 'function', 'Yozora stream engine script did not register');\n    assert.equal(globals.playback, 'function', 'Yozora playback script did not register');\n    console.log('PASS browser page boot + playback engine scripts loaded');
 
     await page.waitForFunction(() => {
       const v = document.querySelector('#art video');
@@ -90,7 +90,7 @@ const server = http.createServer((req, res) => {
   } catch (error) {
     console.error('BROWSER WATCH PAGE TEST FAILED:', error.stack || error);
     console.error('Browser diagnostics:', JSON.stringify({
-      pageErrors, consoleErrors: consoleErrors.slice(-25),
+      pageErrors, consoleErrors: consoleErrors.slice(-25), failedRequests: failedRequests.slice(-25), scriptResponses,
       status: await page.locator('#stream-status').textContent().catch(() => ''),
       title: await page.locator('#ttl').textContent().catch(() => '')
     }, null, 2));
