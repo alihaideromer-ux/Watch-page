@@ -1,0 +1,23 @@
+name: Watch Page Chromium browser integration
+on:
+  push:
+    branches:
+      - feature/watch-page-anizip-consumer-v1
+  pull_request:
+    branches:
+      - main
+jobs:
+  chromium-watch-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.51.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Watch Page browser playback and controls test
+        run: node tests/watch-page-browser.test.cjs
