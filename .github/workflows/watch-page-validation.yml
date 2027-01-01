@@ -2,6 +2,7 @@ name: Watch Page integration validation
 on:
   push:
     branches:
+      - main
       - feature/watch-page-anizip-consumer-v1
   pull_request:
     branches:

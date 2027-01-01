@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 
 const worker = (process.env.YOZORA_STAGING_WORKER || 'https://yozora-hls-proxy-staging.alihaideromer.workers.dev').replace(/\/+$/, '');
-const engineBranch = process.env.YOZORA_ENGINE_BRANCH || 'feature/anizip-provider-identity-current-v1';
+const engineBranch = process.env.YOZORA_ENGINE_BRANCH || 'main';
 const raw = 'https://raw.githubusercontent.com/alihaideromer-ux/Yozora-Playback-Engine/' + engineBranch + '/';
 
 function withTimeout(promise, ms) {
