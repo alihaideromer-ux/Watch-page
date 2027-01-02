@@ -60,7 +60,7 @@ async function main() {
     onError: error => console.log('[provider-chain] ' + error.message)
   });
 
-  const search = await withTimeout(stream.search('One Piece'), 90000);
+  const search = await withTimeout(stream.search('One Piece', { waitForAll: true }), 120000);
   const candidates = search.results || [];
   assert(candidates.length > 0, 'No catalogue/identity candidates returned for One Piece');
   const candidate = candidates.find(item => Number(item.id) === 21) ||
