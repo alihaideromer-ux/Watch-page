@@ -54,14 +54,17 @@ html = html.replace(marker,
     await page.waitForFunction(() =>
       typeof window.YozoraStreamOrchestrator === 'function' &&
       typeof window.YozoraPlayback === 'function' &&
+      typeof window.YozoraTsukiroPlayer === 'function' &&
       document.querySelector('#watch.on'), null, { timeout: 90000 });
     const globals = await page.evaluate(() => ({
       stream: typeof window.YozoraStreamOrchestrator,
       playback: typeof window.YozoraPlayback,
+      sharedPlayer: typeof window.YozoraTsukiroPlayer,
       resolver: typeof window.YozoraAniZipIdentityResolver
     }));
     console.log('Browser globals:', JSON.stringify(globals));
-    console.log('PASS browser page boot + playback engine scripts loaded');
+    assert.equal(globals.sharedPlayer,'function','Shared Tsukiro player adapter did not load');
+    console.log('PASS browser page boot + shared playback UI + stream engine scripts loaded');
 
     await page.waitForFunction(() => {
       const v = document.querySelector('#art video');
